@@ -42,11 +42,19 @@ jobs:
         run: |
           set -e
           mkdir -p "$ANDROID_HOME" && cd "$ANDROID_HOME"
-          curl -fO https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
-          unzip -q cmdline-tools.zip
+          TOOLS_URL="https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip"
+          # Follow redirects (-L) and retry transient network blips; never abort silently.
+          for i in 1 2 3; do
+            if curl -fL --retry 3 -o cmdline-tools.zip "$TOOLS_URL"; then break; fi
+            echo "download attempt $i failed, retrying..." >&2
+            sleep 5
+          done
+          [ -s cmdline-tools.zip ] || { echo "ERROR: cmdline-tools.zip missing/empty" >&2; exit 1; }
+          unzip -q -o cmdline-tools.zip
           mkdir -p "$ANDROID_HOME/cmdline-tools/latest"
-          mv cmdline-tools/* "$ANDROID_HOME/cmdline-tools/latest/"
+          mv -f cmdline-tools/* "$ANDROID_HOME/cmdline-tools/latest/"
           rm -rf cmdline-tools
+          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses >/dev/null 2>&1 || true
           yes | sdkmanager --sdk_root="$ANDROID_HOME" \
             "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
