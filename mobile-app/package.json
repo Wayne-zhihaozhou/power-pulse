@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "android": "react-native run-android",
-    "lint": "eslint .",
-    "start": "react-native start"
+    "lint": "eslint -c ./config/.eslintrc.js .",
+    "start": "react-native start --config ./config/metro.config.js"
   },
   "codegenConfig": {
     "name": "AppSpecs",
