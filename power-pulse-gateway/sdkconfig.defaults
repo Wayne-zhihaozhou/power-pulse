@@ -1,0 +1,36 @@
+# ---- ESP-IDF v6.1.1 · esp32c3 基线配置（参考 esp32s3_demo 已知良好设置）----
+
+# 目标芯片 —— 本板为 ESP32-C3（原生 USB，非 S3）
+CONFIG_IDF_TARGET="esp32c3"
+
+# 闪存容量 —— 本板实测 4MB Macronix（flash_id 已确认）。
+# ⚠️ 必须显式开 4MB 标志：只写字符串 CONFIG_ESPTOOLPY_FLASHSIZE="4MB" 会被 kconfig
+#    的默认值回退成 2MB（esp32c3 默认），导致分区表/烧录仍是 2MB。所以下面同时设标志与字符串。
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+# CONFIG_ESPTOOLPY_FLASHSIZE_2MB is not set
+CONFIG_ESPTOOLPY_FLASHSIZE="4MB"
+
+# IPv6：使 ESP32 通过 SLAAC 获取全局 IPv6，支持异地手机经 IPv6 互联网唤醒（免 DDNS/端口转发）
+CONFIG_LWIP_IPV6=y
+# SLAAC（无状态地址自动配置）：用路由器 RA 自动生成全局 IPv6，必须与 CONFIG_LWIP_IPV6 一起开启
+CONFIG_LWIP_IPV6_AUTOCONFIG=y
+
+# ---- 省电优化 —— 本设备是常驻家里的远程唤醒网关，必须一直在线等包、无法深睡。
+#      下面把"常驻待机"电流降到最低，同时不损失远程唤醒能力（详见 app_main 里的 esp_wifi_set_ps）。----
+
+# 1) 打开 ESP32-C3 轻睡眠（Light Sleep）：空闲时让电路打盹，只在 DTIM 周期醒来收包。
+#    必须配合 app_main() 里的 esp_wifi_set_ps(WIFI_PS_MIN_MODEM）才生效。
+CONFIG_PM_ENABLE=y
+
+# 2) CPU 降频到 80MHz：本设备几乎一直在阻塞等待，跑慢一点既够用更省电、也不发烫。
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_80=y
+# CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_160 is not set
+
+# 3) 关掉只用来的 USB 串口/JTAG 外设（平时烧程序才用），省掉它的常驻供电电流。
+#    代价：USB 日志打印不再可用，boot 阶段仍走 ROM 串口，不影响功能。
+CONFIG_USJ_ENABLE_USB_SERIAL_JTAG=n
+
+# 4) 降低 WiFi 发射功率：设备就在家里路由器旁边，WOL 广播在同一局域网内，不需要满格火力。
+#    调低可减小每次发包的峰值电流（若发现目标电脑偶尔唤不醒，再把数值往上调）。
+CONFIG_ESP_PHY_MAX_WIFI_TX_POWER=10
+CONFIG_ESP_PHY_MAX_TX_POWER=10
