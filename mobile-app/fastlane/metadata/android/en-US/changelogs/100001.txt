@@ -1,3 +1,0 @@
-Initial FDroid Release
-
-See https://github.com/nellogan/power-pulse#readme
