@@ -96,6 +96,18 @@ android {
         versionCode 100002
         versionName "1.0.2"
     }
+    // Release signing creds come from CI secrets passed as Gradle project
+    // properties (-PRELEASE_*) or environment variables — never from a committed
+    // .env file (see .github/workflows/CD.yml for how they are injected).
+    def releaseCreds = [
+        storeFile       : (project.findProperty("RELEASE_STORE_FILE")    ?: System.getenv("RELEASE_STORE_FILE"))?.trim(),
+        storePassword   : (project.findProperty("RELEASE_STORE_PASSWORD") ?: System.getenv("RELEASE_STORE_PASSWORD"))?.trim(),
+        keyAlias        : (project.findProperty("RELEASE_KEY_ALIAS")      ?: System.getenv("RELEASE_KEY_ALIAS"))?.trim(),
+        keyPassword     : (project.findProperty("RELEASE_KEY_PASSWORD")   ?: System.getenv("RELEASE_KEY_PASSWORD"))?.trim(),
+    ]
+    def releaseSigningReady =
+        releaseCreds.storeFile && releaseCreds.storePassword && releaseCreds.keyAlias && releaseCreds.keyPassword
+
     signingConfigs {
         debug {
             storeFile file('debug.keystore')
@@ -104,34 +116,12 @@ android {
             keyPassword 'android'
         }
         release {
-            // Load signing creds from app/.env at configuration time (Groovy),
-            // which is reliable across Gradle runs (unlike System.getenv guards,
-            // whose closures can be evaluated lazily and miss the vars).
-            def envFile = file("${rootDir}/app/.env")
-            if (envFile.exists()) {
-                def p = [:]
-                envFile.readLines().each { raw ->
-                    def line = raw.trim()
-                    if (line && !line.startsWith('#')) {
-                        int idx = line.indexOf('=')
-                        if (idx > 0) {
-                            def k = line.substring(0, idx).trim()
-                            def v = line.substring(idx + 1).trim()
-                            if (v.length() >= 2 &&
-                                    ((v.startsWith('"') && v.endsWith('"')) ||
-                                            (v.startsWith("'") && v.endsWith("'")))) {
-                                v = v.substring(1, v.length() - 1)
-                            }
-                            p[k] = v
-                        }
-                    }
-                }
-                if (p.RELEASE_STORE_FILE) {
-                    storeFile file(p.RELEASE_STORE_FILE)
-                    storePassword p.RELEASE_STORE_PASSWORD
-                    keyAlias p.RELEASE_KEY_ALIAS
-                    keyPassword p.RELEASE_KEY_PASSWORD
-                }
+            // Apply only when all four creds are supplied (CI secrets / -P flags).
+            if (releaseSigningReady) {
+                storeFile file(releaseCreds.storeFile)
+                storePassword releaseCreds.storePassword
+                keyAlias releaseCreds.keyAlias
+                keyPassword releaseCreds.keyPassword
             }
         }
     }
@@ -140,8 +130,8 @@ android {
             signingConfig signingConfigs.debug
         }
         release {
-            // Apply the release signing config unconditionally; it is only
-            // populated when app/.env exists (see signingConfigs block above).
+            // Apply the release signing config; it takes effect only when all four
+            // release creds are supplied by CI secrets / -P flags (see build.gradle top).
             signingConfig signingConfigs.release
             minifyEnabled enableProguardInReleaseBuilds
             shrinkResources enableProguardInReleaseBuilds
@@ -169,7 +159,7 @@ android {
             def abi = output.getFilter(com.android.build.OutputFile.ABI)
             def baseAbiVersionCode = project.ext.abiCodes.get(abi)
             if (abi != null) {
-                def signed = file("${rootDir}/app/.env").exists()
+                def signed = releaseSigningReady
                 if (signed)
                 {
                     output.outputFileName = "powerpulse-${abi}-${variant.versionName}.apk"
@@ -178,6 +168,9 @@ android {
                 }
                 def ver = (100 * project.android.defaultConfig.versionCode) + baseAbiVersionCode
                 output.versionCodeOverride = ver
+            } else {
+                // debug / no ABI split: app name + version + build type, consistent with release naming
+                output.outputFileName = "powerpulse-${variant.versionName}-${variant.buildType?.name}.apk"
             }
         }
     }

@@ -7,13 +7,20 @@ set -euo pipefail
 # Resolve this script's directory and start gradle from there (works under bash and dash).
 cd "$(dirname "$0")" || exit 1   # ★必须从 android/ 启动 gradlew，否则找不到 settings.gradle
 
-# Load signing keys (RELEASE_STORE_FILE / RELEASE_*). Keystore path is absolute,
-# so it resolves correctly regardless of the caller's working directory.
+# Release signing creds come from environment variables, or a local gitignored
+# app/.env (kept out of git; CI uses GitHub secrets instead). If none are set the
+# build falls back to an unsigned APK.
 if [ -f "app/.env" ]; then
   # shellcheck disable=SC1090
   . "./app/.env"
-  export RELEASE_STORE_FILE RELEASE_STORE_PASSWORD RELEASE_KEY_ALIAS RELEASE_KEY_PASSWORD
 fi
+export RELEASE_STORE_FILE RELEASE_STORE_PASSWORD RELEASE_KEY_ALIAS RELEASE_KEY_PASSWORD
 
-exec ./gradlew --no-daemon :app:assembleRelease \
-  -PuseExperimentalHermesBundle=false "$@"
+# Forward creds as Gradle project properties so build.gradle can read them at
+# configuration time (reliable, unlike lazily-evaluated env closures).
+gradlew_args=()
+for var in RELEASE_STORE_FILE RELEASE_STORE_PASSWORD RELEASE_KEY_ALIAS RELEASE_KEY_PASSWORD; do
+  if [ -n "${!var:-}" ]; then gradlew_args+=("-P${var}=${!var}"); fi
+done
+
+exec ./gradlew --no-daemon -PuseExperimentalHermesBundle=false "${gradlew_args[@]}" :app:assembleRelease "$@"

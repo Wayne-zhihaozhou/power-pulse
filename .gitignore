@@ -32,8 +32,11 @@ local.properties
 *.hprof
 .cxx/
 *.keystore
-!android/app/upload-release.keystore
 .kotlin/
+
+# Signed release signing credentials & keystore — never commit to git.
+# CI supplies them via GitHub secrets (see .github/workflows/CD.yml).
+android/app/.env
 
 # node.js
 #
