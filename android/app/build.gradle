@@ -104,11 +104,34 @@ android {
             keyPassword 'android'
         }
         release {
-            if (System.getenv("RELEASE_STORE_FILE")) {
-                storeFile file(System.getenv("RELEASE_STORE_FILE"))
-                storePassword System.getenv("RELEASE_STORE_PASSWORD")
-                keyAlias System.getenv("RELEASE_KEY_ALIAS")
-                keyPassword System.getenv("RELEASE_KEY_PASSWORD")
+            // Load signing creds from app/.env at configuration time (Groovy),
+            // which is reliable across Gradle runs (unlike System.getenv guards,
+            // whose closures can be evaluated lazily and miss the vars).
+            def envFile = file("${rootDir}/app/.env")
+            if (envFile.exists()) {
+                def p = [:]
+                envFile.readLines().each { raw ->
+                    def line = raw.trim()
+                    if (line && !line.startsWith('#')) {
+                        int idx = line.indexOf('=')
+                        if (idx > 0) {
+                            def k = line.substring(0, idx).trim()
+                            def v = line.substring(idx + 1).trim()
+                            if (v.length() >= 2 &&
+                                    ((v.startsWith('"') && v.endsWith('"')) ||
+                                            (v.startsWith("'") && v.endsWith("'")))) {
+                                v = v.substring(1, v.length() - 1)
+                            }
+                            p[k] = v
+                        }
+                    }
+                }
+                if (p.RELEASE_STORE_FILE) {
+                    storeFile file(p.RELEASE_STORE_FILE)
+                    storePassword p.RELEASE_STORE_PASSWORD
+                    keyAlias p.RELEASE_KEY_ALIAS
+                    keyPassword p.RELEASE_KEY_PASSWORD
+                }
             }
         }
     }
@@ -117,9 +140,9 @@ android {
             signingConfig signingConfigs.debug
         }
         release {
-            if (System.getenv("RELEASE_STORE_FILE")) {
-                signingConfig signingConfigs.release
-            }
+            // Apply the release signing config unconditionally; it is only
+            // populated when app/.env exists (see signingConfigs block above).
+            signingConfig signingConfigs.release
             minifyEnabled enableProguardInReleaseBuilds
             shrinkResources enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
@@ -146,7 +169,8 @@ android {
             def abi = output.getFilter(com.android.build.OutputFile.ABI)
             def baseAbiVersionCode = project.ext.abiCodes.get(abi)
             if (abi != null) {
-                if (System.getenv("RELEASE_STORE_FILE"))
+                def signed = file("${rootDir}/app/.env").exists()
+                if (signed)
                 {
                     output.outputFileName = "powerpulse-${abi}-${variant.versionName}.apk"
                 } else {
