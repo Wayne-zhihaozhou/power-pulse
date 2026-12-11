@@ -23,6 +23,7 @@ jobs:
           node-version: '22'
 
       - name: Install npm packages
+        working-directory: mobile-app
         run: npm ci
 
       - name: Set up JDK 17
@@ -65,17 +66,17 @@ jobs:
           yes | sdkmanager --sdk_root="$ANDROID_HOME" \
             "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      # Release signing credentials are committed to android/app/.env so CI can sign
+      # Release signing credentials are committed to mobile-app/android/app/.env so CI can sign
       # without GitHub-hosted secrets; build.gradle reads them at configuration time.
       - name: Apply reproducible-build patches
-        run: bash android/repro_build_patch.sh
+        run: bash mobile-app/android/repro_build_patch.sh
 
       - name: Build the release APKs
         env:
           ANDROID_HOME: ${{ github.workspace }}/android-sdk
           ANDROID_SDK_ROOT: ${{ github.workspace }}/android-sdk
         run: |
-          cd android
+          cd mobile-app/android
           # The React Native Gradle plugin runs codegen automatically as part of the
           # native build, so no separate task name is required.
           ./gradlew assembleRelease --no-daemon
@@ -144,7 +145,7 @@ jobs:
           # GitHub's upload_url URI template (which ends in the literal "{?name}"); appending
           # ?name to that template made curl report "unmatched brace" and exit 3.
           [ -n "$RELEASE_ID" ] || { echo "ERROR: RELEASE_ID is empty; nothing was created — aborting"; exit 1; }
-          for file in android/app/build/outputs/apk/release/*.apk; do
+          for file in mobile-app/android/app/build/outputs/apk/release/*.apk; do
             [ -f "$file" ] || continue
             filename=$(basename "$file")
             echo "Uploading $filename (release_id=$RELEASE_ID)"

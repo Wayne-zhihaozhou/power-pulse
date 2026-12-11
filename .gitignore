@@ -36,7 +36,7 @@ local.properties
 
 # Signed release signing credentials & keystore — never commit to git.
 # CI supplies them via GitHub secrets (see .github/workflows/CD.yml).
-android/app/.env
+/mobile-app/android/app/.env
 
 # node.js
 #
@@ -66,7 +66,7 @@ yarn-error.log
 .metro-health-check*
 
 # testing
-/coverage
+coverage/
 
 # Yarn
 .yarn/*

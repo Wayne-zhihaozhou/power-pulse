@@ -1,0 +1,172 @@
+[0/1] Re-running CMake...
+-- Minimal build - ON
+-- Building ESP-IDF components for target esp32c3
+-- KCONFIG_REPORT_VERBOSITY not set, using default
+-- Project sdkconfig file /home/zhihao/0_CODE/power-pulse/power-pulse-gateway/sdkconfig
+NOTE: /home/zhihao/esp/esp-idf/components/bootloader/Kconfig.projbuild:383: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/zhihao/esp/esp-idf/components/bootloader/Kconfig.projbuild:423: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/zhihao/esp/esp-idf/components/esp_hw_support/./lowpower/port/esp32p4/Kconfig.p4_rev3_mspi_workaround:6: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/zhihao/esp/esp-idf/components/esp_mm/Kconfig:20: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+Loading defaults file /home/zhihao/0_CODE/power-pulse/power-pulse-gateway/sdkconfig.defaults...
+NOTE: Kconfig parser version: 1
+NOTE: Kconfig defaults policy: use sdkconfig
+NOTE: Status: Finished successfully
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Adding linker script /home/zhihao/esp/esp-idf/components/riscv/ld/rom.api.ld
+-- App "power_pulse_gateway" version: v1.0.3-1-g665789b
+-- Setting up mbedtls configuration
+-- Linkage type is PUBLIC
+-- Adding linker script /home/zhihao/esp/esp-idf/components/esp_system/ld/esp32c3/memory.ld.in
+--   -> Preprocessing .in script: /home/zhihao/esp/esp-idf/components/esp_system/ld/esp32c3/memory.ld.in
+-- Adding linker script /home/zhihao/esp/esp-idf/components/esp_system/ld/esp32c3/sections.ld.in
+--   -> Preprocessing .in script: /home/zhihao/esp/esp-idf/components/esp_system/ld/esp32c3/sections.ld.in
+--   -> Applying ldgen processing: /home/zhihao/0_CODE/power-pulse/power-pulse-gateway/build/esp-idf/esp_system/ld/sections.ld.in
+-- Adding linker script /home/zhihao/esp/esp-idf/components/esp_rom/esp32c3/ld/esp32c3.rom.ld
+-- Adding linker script /home/zhihao/esp/esp-idf/components/esp_rom/esp32c3/ld/esp32c3.rom.api.ld
+-- Adding linker script /home/zhihao/esp/esp-idf/components/esp_rom/esp32c3/ld/esp32c3.rom.bt_funcs.ld
+-- Adding linker script /home/zhihao/esp/esp-idf/components/esp_rom/esp32c3/ld/esp32c3.rom.libgcc.ld
+-- Adding linker script /home/zhihao/esp/esp-idf/components/esp_rom/esp32c3/ld/esp32c3.rom.version.ld
+-- Adding linker script /home/zhihao/esp/esp-idf/components/esp_rom/esp32c3/ld/esp32c3.rom.ble_master.ld
+-- Adding linker script /home/zhihao/esp/esp-idf/components/esp_rom/esp32c3/ld/esp32c3.rom.ble_50.ld
+-- Adding linker script /home/zhihao/esp/esp-idf/components/esp_rom/esp32c3/ld/esp32c3.rom.ble_smp.ld
+-- Adding linker script /home/zhihao/esp/esp-idf/components/esp_rom/esp32c3/ld/esp32c3.rom.ble_dtm.ld
+-- Adding linker script /home/zhihao/esp/esp-idf/components/esp_rom/esp32c3/ld/esp32c3.rom.ble_test.ld
+-- Adding linker script /home/zhihao/esp/esp-idf/components/esp_rom/esp32c3/ld/esp32c3.rom.ble_scan.ld
+-- Adding linker script /home/zhihao/esp/esp-idf/components/esp_rom/esp32c3/ld/esp32c3.rom.eco3.ld
+-- Adding linker script /home/zhihao/esp/esp-idf/components/esp_rom/esp32c3/ld/esp32c3.rom.eco3_bt_funcs.ld
+-- Adding linker script /home/zhihao/esp/esp-idf/components/esp_rom/esp32c3/ld/esp32c3.rom.libc.ld
+-- Adding linker script /home/zhihao/esp/esp-idf/components/soc/esp32c3/ld/esp32c3.peripherals.ld
+-- Adding linker script /home/zhihao/esp/esp-idf/components/esp_hal_regi2c/esp32c3/rom.regi2c.ld
+CMake Warning at /home/zhihao/esp/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+  Private include directory
+  '/home/zhihao/esp/esp-idf/components/esp_wifi/wifi_apps/roaming_app/include'
+  belongs to component esp_wifi but is being used by component
+  wpa_supplicant.  It is recommended to define the component dependency for
+  wpa_supplicant on the component esp_wifi, i.e.  'idf_component_register(...
+  PRIV_REQUIRES esp_wifi)' in the CMakeLists.txt of wpa_supplicant, and
+  specify the included directory as idf_component_register(...
+  PRIV_INCLUDE_DIRS <dir relative to component>) in the CMakeLists.txt of
+  component esp_wifi.
+Call Stack (most recent call first):
+  /home/zhihao/esp/esp-idf/tools/cmake/component_validation.cmake:130 (__component_validation_check_include_dirs)
+  /home/zhihao/esp/esp-idf/CMakeLists.txt:356 (__component_validation_run_checks)
+
+
+CMake Warning at /home/zhihao/esp/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+  Private include directory
+  '/home/zhihao/esp/esp-idf/components/esp_wifi/wifi_apps/roaming_app/src'
+  belongs to component esp_wifi but is being used by component
+  wpa_supplicant.  It is recommended to define the component dependency for
+  wpa_supplicant on the component esp_wifi, i.e.  'idf_component_register(...
+  PRIV_REQUIRES esp_wifi)' in the CMakeLists.txt of wpa_supplicant, and
+  specify the included directory as idf_component_register(...
+  PRIV_INCLUDE_DIRS <dir relative to component>) in the CMakeLists.txt of
+  component esp_wifi.
+Call Stack (most recent call first):
+  /home/zhihao/esp/esp-idf/tools/cmake/component_validation.cmake:130 (__component_validation_check_include_dirs)
+  /home/zhihao/esp/esp-idf/CMakeLists.txt:356 (__component_validation_run_checks)
+
+
+CMake Warning at /home/zhihao/esp/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+  Private include directory
+  '/home/zhihao/esp/esp-idf/components/esp_wifi/wifi_apps/include/apps_private'
+  belongs to component esp_wifi but is being used by component
+  wpa_supplicant.  It is recommended to define the component dependency for
+  wpa_supplicant on the component esp_wifi, i.e.  'idf_component_register(...
+  PRIV_REQUIRES esp_wifi)' in the CMakeLists.txt of wpa_supplicant, and
+  specify the included directory as idf_component_register(...
+  PRIV_INCLUDE_DIRS <dir relative to component>) in the CMakeLists.txt of
+  component esp_wifi.
+Call Stack (most recent call first):
+  /home/zhihao/esp/esp-idf/tools/cmake/component_validation.cmake:130 (__component_validation_check_include_dirs)
+  /home/zhihao/esp/esp-idf/CMakeLists.txt:356 (__component_validation_run_checks)
+
+
+CMake Warning at /home/zhihao/esp/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+  Private include directory
+  '/home/zhihao/esp/esp-idf/components/wpa_supplicant/src' belongs to
+  component wpa_supplicant but is being used by component esp_wifi.  It is
+  recommended to define the component dependency for esp_wifi on the
+  component wpa_supplicant, i.e.  'idf_component_register(...  PRIV_REQUIRES
+  wpa_supplicant)' in the CMakeLists.txt of esp_wifi, and specify the
+  included directory as idf_component_register(...  PRIV_INCLUDE_DIRS <dir
+  relative to component>) in the CMakeLists.txt of component wpa_supplicant.
+Call Stack (most recent call first):
+  /home/zhihao/esp/esp-idf/tools/cmake/component_validation.cmake:130 (__component_validation_check_include_dirs)
+  /home/zhihao/esp/esp-idf/CMakeLists.txt:356 (__component_validation_run_checks)
+
+
+CMake Warning at /home/zhihao/esp/esp-idf/tools/cmake/component_validation.cmake:106 (message):
+  Private include directory
+  '/home/zhihao/esp/esp-idf/components/wpa_supplicant/esp_supplicant/src'
+  belongs to component wpa_supplicant but is being used by component
+  esp_wifi.  It is recommended to define the component dependency for
+  esp_wifi on the component wpa_supplicant, i.e.  'idf_component_register(...
+  PRIV_REQUIRES wpa_supplicant)' in the CMakeLists.txt of esp_wifi, and
+  specify the included directory as idf_component_register(...
+  PRIV_INCLUDE_DIRS <dir relative to component>) in the CMakeLists.txt of
+  component wpa_supplicant.
+Call Stack (most recent call first):
+  /home/zhihao/esp/esp-idf/tools/cmake/component_validation.cmake:130 (__component_validation_check_include_dirs)
+  /home/zhihao/esp/esp-idf/CMakeLists.txt:356 (__component_validation_run_checks)
+
+
+Traceback (most recent call last):
+  File "/home/zhihao/esp/esp-idf/components/esp_rom/gen_gdbinit.py", line 72, in <module>
+    gdbinit_lines = generate_gdbinit_rom_add_symbols(target)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zhihao/esp/esp-idf/components/esp_rom/gen_gdbinit.py", line 31, in generate_gdbinit_rom_add_symbols
+    raise OSError(
+OSError: ESP_ROM_ELF_DIR environment variable is not defined. Please try to run IDF "install" and "export" scripts.
+CMake Warning at /home/zhihao/esp/esp-idf/tools/cmake/gdbinit.cmake:58 (message):
+  Error while generating esp_rom gdbinit
+Call Stack (most recent call first):
+  /home/zhihao/esp/esp-idf/tools/cmake/project.cmake:452 (__generate_gdbinit)
+  /home/zhihao/esp/esp-idf/tools/cmake/project.cmake:1101 (__project_info)
+  CMakeLists.txt:9 (project)
+
+
+-- Components: app_update bootloader bootloader_support cxx efuse esp_app_format esp_blockdev esp_bootloader_format esp_coex esp_common esp_driver_dma esp_driver_gpio esp_driver_uart esp_driver_usb_serial_jtag esp_event esp_hal_ana_conv esp_hal_clock esp_hal_dma esp_hal_gpio esp_hal_gpspi esp_hal_mspi esp_hal_pmu esp_hal_regi2c esp_hal_rtc_timer esp_hal_security esp_hal_systimer esp_hal_timg esp_hal_touch_sens esp_hal_uart esp_hal_usb esp_hal_wdt esp_hw_support esp_libc esp_mm esp_netif esp_netif_stack esp_partition esp_phy esp_pm esp_psram esp_ringbuf esp_rom esp_security esp_stdio esp_system esp_timer esp_usb_cdc_rom_console esp_wifi esptool_py freertos hal heap log lwip main mbedtls nvs_flash nvs_sec_provider partition_table pthread riscv soc spi_flash vfs wpa_supplicant
+-- Component paths: /home/zhihao/esp/esp-idf/components/app_update /home/zhihao/esp/esp-idf/components/bootloader /home/zhihao/esp/esp-idf/components/bootloader_support /home/zhihao/esp/esp-idf/components/cxx /home/zhihao/esp/esp-idf/components/efuse /home/zhihao/esp/esp-idf/components/esp_app_format /home/zhihao/esp/esp-idf/components/esp_blockdev /home/zhihao/esp/esp-idf/components/esp_bootloader_format /home/zhihao/esp/esp-idf/components/esp_coex /home/zhihao/esp/esp-idf/components/esp_common /home/zhihao/esp/esp-idf/components/esp_driver_dma /home/zhihao/esp/esp-idf/components/esp_driver_gpio /home/zhihao/esp/esp-idf/components/esp_driver_uart /home/zhihao/esp/esp-idf/components/esp_driver_usb_serial_jtag /home/zhihao/esp/esp-idf/components/esp_event /home/zhihao/esp/esp-idf/components/esp_hal_ana_conv /home/zhihao/esp/esp-idf/components/esp_hal_clock /home/zhihao/esp/esp-idf/components/esp_hal_dma /home/zhihao/esp/esp-idf/components/esp_hal_gpio /home/zhihao/esp/esp-idf/components/esp_hal_gpspi /home/zhihao/esp/esp-idf/components/esp_hal_mspi /home/zhihao/esp/esp-idf/components/esp_hal_pmu /home/zhihao/esp/esp-idf/components/esp_hal_regi2c /home/zhihao/esp/esp-idf/components/esp_hal_rtc_timer /home/zhihao/esp/esp-idf/components/esp_hal_security /home/zhihao/esp/esp-idf/components/esp_hal_systimer /home/zhihao/esp/esp-idf/components/esp_hal_timg /home/zhihao/esp/esp-idf/components/esp_hal_touch_sens /home/zhihao/esp/esp-idf/components/esp_hal_uart /home/zhihao/esp/esp-idf/components/esp_hal_usb /home/zhihao/esp/esp-idf/components/esp_hal_wdt /home/zhihao/esp/esp-idf/components/esp_hw_support /home/zhihao/esp/esp-idf/components/esp_libc /home/zhihao/esp/esp-idf/components/esp_mm /home/zhihao/esp/esp-idf/components/esp_netif /home/zhihao/esp/esp-idf/components/esp_netif_stack /home/zhihao/esp/esp-idf/components/esp_partition /home/zhihao/esp/esp-idf/components/esp_phy /home/zhihao/esp/esp-idf/components/esp_pm /home/zhihao/esp/esp-idf/components/esp_psram /home/zhihao/esp/esp-idf/components/esp_ringbuf /home/zhihao/esp/esp-idf/components/esp_rom /home/zhihao/esp/esp-idf/components/esp_security /home/zhihao/esp/esp-idf/components/esp_stdio /home/zhihao/esp/esp-idf/components/esp_system /home/zhihao/esp/esp-idf/components/esp_timer /home/zhihao/esp/esp-idf/components/esp_usb_cdc_rom_console /home/zhihao/esp/esp-idf/components/esp_wifi /home/zhihao/esp/esp-idf/components/esptool_py /home/zhihao/esp/esp-idf/components/freertos /home/zhihao/esp/esp-idf/components/hal /home/zhihao/esp/esp-idf/components/heap /home/zhihao/esp/esp-idf/components/log /home/zhihao/esp/esp-idf/components/lwip /home/zhihao/0_CODE/power-pulse/power-pulse-gateway/main /home/zhihao/esp/esp-idf/components/mbedtls /home/zhihao/esp/esp-idf/components/nvs_flash /home/zhihao/esp/esp-idf/components/nvs_sec_provider /home/zhihao/esp/esp-idf/components/partition_table /home/zhihao/esp/esp-idf/components/pthread /home/zhihao/esp/esp-idf/components/riscv /home/zhihao/esp/esp-idf/components/soc /home/zhihao/esp/esp-idf/components/spi_flash /home/zhihao/esp/esp-idf/components/vfs /home/zhihao/esp/esp-idf/components/wpa_supplicant
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /home/zhihao/0_CODE/power-pulse/power-pulse-gateway/build
+[1/9] Performing build step for 'bootloader'
+[1/1] cd /home/zhihao/0_CODE/power-pulse/power-pulse-gateway/build/bootloader && /home/zhihao/.espressif/python_env/idf6.1_py3.12_env/bin/python /home/zhihao/esp/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 /home/zhihao/0_CODE/power-pulse/power-pulse-gateway/build/bootloader/bootloader.bin
+Bootloader binary size 0x5090 bytes. 0x2f70 bytes (37%) free.
+[2/7] Building C object esp-idf/esp_app_format/CMakeFiles/__idf_esp_app_format.dir/esp_app_desc.c.obj
+[3/7] Linking C static library esp-idf/esp_app_format/libesp_app_format.a
+[4/7] Generating esp-idf/esp_system/ld/sections.ld
+Skipping linker script generation, section names unchanged
+[5/7] Linking CXX executable power_pulse_gateway.elf
+[6/7] Generating binary image from built executable
+esptool v5.7.0
+Creating ESP32-C3 image...
+Merged 3 ELF sections.
+Successfully created ESP32-C3 image.
+Generated /home/zhihao/0_CODE/power-pulse/power-pulse-gateway/build/power_pulse_gateway.bin
+[7/7] cd /home/zhihao/0_CODE/power-pulse/power-pulse-gateway/build && /home/zhihao/.espressif/python_env/idf6.1_py3.12_env/bin/python /home/zhihao/esp/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 partition --type app /home/zhihao/0_CODE/power-pulse/power-pulse-gateway/build/partition_table/partition-table.bin /home/zhihao/0_CODE/power-pulse/power-pulse-gateway/build/power_pulse_gateway.bin
+power_pulse_gateway.bin binary size 0xcfa10 bytes. Smallest app partition is 0x100000 bytes. 0x305f0 bytes (19%) free.
+Executing action: all (aliases: build)
+Running ninja in directory /home/zhihao/0_CODE/power-pulse/power-pulse-gateway/build
+Executing "ninja all"...
+
+Project build complete. To flash, run:
+ idf.py flash
+or
+ idf.py -p PORT flash
+or
+ python -m esptool --chip esp32c3 -b 460800 --before default-reset --after hard-reset write-flash --flash-mode dio --flash-size 4MB --flash-freq 80m 0x0 build/bootloader/bootloader.bin 0x8000 build/partition_table/partition-table.bin 0x10000 build/power_pulse_gateway.bin
+or from the "/home/zhihao/0_CODE/power-pulse/power-pulse-gateway/build" directory
+ python -m esptool --chip esp32c3 -b 460800 --before default-reset --after hard-reset write-flash "@flash_args"

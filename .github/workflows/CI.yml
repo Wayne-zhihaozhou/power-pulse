@@ -22,6 +22,7 @@ jobs:
           node-version: '22'
 
       - name: Install npm packages
+        working-directory: mobile-app
         run: npm ci
 
       - name: Set up JDK 17
@@ -69,21 +70,21 @@ jobs:
       # debug variant can be signed instead of failing to find the keystore.
       - name: Generate debug keystore
         run: |
-          mkdir -p android/app
+          mkdir -p mobile-app/android/app
           keytool -keyalg RSA -keysize 2048 -validity 10000 \
-            -genkeypair -keystore android/app/debug.keystore \
+            -genkeypair -keystore mobile-app/android/app/debug.keystore \
             -storepass android -alias androiddebugkey -keypass android \
             -dname "CN=Power Pulse, OU=Dev, O=Power Pulse, L=Unknown, ST=Unknown, C=US"
 
       - name: Apply reproducible-build patches
-        run: bash android/repro_build_patch.sh
+        run: bash mobile-app/android/repro_build_patch.sh
 
       - name: Build debug APK + codegen (turbo modules)
         env:
           ANDROID_HOME: ${{ github.workspace }}/android-sdk
           ANDROID_SDK_ROOT: ${{ github.workspace }}/android-sdk
         run: |
-          cd android
+          cd mobile-app/android
           # The React Native Gradle plugin runs codegen automatically as part of the
           # native build, so an explicit task name is not needed.
           ./gradlew assembleDebug --no-daemon
