@@ -31,7 +31,10 @@ react {
     // bundleCommand = "ram-bundle"
     //
     //   The path to the CLI configuration file. Default is empty.
-    // bundleConfig = file(../rn-cli.config.js)
+    // Metro config intentionally lives in ./config (see package.json `start`, which
+    // passes --config ./config/metro.config.js). Point the bundle task there, else the
+    // release build fails with "No Metro config found". Relative to android/app/.
+    bundleConfig = file("../../config/metro.config.js")
     //
     //   The name of the generated asset file containing your JS bundle
     // bundleAssetName = "MyApplication.android.bundle"
@@ -132,7 +135,10 @@ android {
         release {
             // Apply the release signing config; it takes effect only when all four
             // release creds are supplied by CI secrets / -P flags (see build.gradle top).
-            signingConfig signingConfigs.release
+            // Without those creds, fall back to the debug signing config so a locally
+            // runnable APK is still produced — matching build-release.sh's documented
+            // "falls back to an unsigned APK" behavior.
+            signingConfig releaseSigningReady ? signingConfigs.release : signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             shrinkResources enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
