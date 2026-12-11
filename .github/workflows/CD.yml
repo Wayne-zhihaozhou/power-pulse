@@ -108,14 +108,20 @@ jobs:
           EOF
           )
 
-          upload_url=$(echo "$response" | grep -o '"upload_url":[^,]*' | sed 's/.*"upload_url":"//; s/"$//')
-          echo "upload_url=$upload_url" >> "$GITHUB_OUTPUT"
+          # GitHub returns a numeric release "id" plus an upload_url URI template that ends in the
+          # literal "{?name}". We only need the id for the direct-assets endpoint used below.
+          release_id=$(echo "$response" | sed -n 's/.*"id":\([0-9][0-9]*\).*/\1/p')
+          echo "release_id=$release_id" >> "$GITHUB_OUTPUT"
 
       - name: Upload APK assets
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          UPLOAD_URL: ${{ steps.create_release.outputs.upload_url }}
+          REPOSITORY: ${{ github.repository }}
+          RELEASE_ID: ${{ steps.create_release.outputs.release_id }}
         run: |
+          # Use the documented direct-assets endpoint with a plain ?name= query. This avoids
+          # GitHub's upload_url URI template (which ends in the literal "{?name}"); appending
+          # ?name to that template made curl report "unmatched brace" and exit 3.
           for file in android/app/build/outputs/apk/release/*.apk; do
             [ -f "$file" ] || continue
             filename=$(basename "$file")
@@ -126,6 +132,6 @@ jobs:
               -H "Authorization: Bearer $GITHUB_TOKEN" \
               -H "X-GitHub-Api-Version: 2022-11-28" \
               -H "Content-Type: application/octet-stream" \
-              "$UPLOAD_URL?name=$filename" \
+              "https://api.github.com/repos/$REPOSITORY/releases/$RELEASE_ID/assets?name=$filename" \
               --data-binary "@$file"
           done
