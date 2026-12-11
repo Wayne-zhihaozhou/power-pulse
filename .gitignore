@@ -28,11 +28,11 @@ build/
 .idea
 .gradle
 local.properties
-android/app/.env
 *.iml
 *.hprof
 .cxx/
 *.keystore
+!android/app/upload-release.keystore
 .kotlin/
 
 # node.js

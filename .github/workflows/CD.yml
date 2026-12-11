@@ -51,29 +51,8 @@ jobs:
           yes | sdkmanager --sdk_root="$ANDROID_HOME" \
             "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Decode release keystore
-        run: |
-          echo "${{ secrets.RELEASE_STORE_FILE_BASE64 }}" | base64 -d > ${{ github.workspace }}/release.keystore
-
-      # build.gradle decides whether to sign the release by checking if app/.env
-      # exists (see `def signed = file("${rootDir}/app/.env").exists()`), so we must
-      # write it from secrets here. Gradle does NOT read these values as shell env
-      # vars, which is why passing them directly to ./gradlew produces unsigned APKs.
-      - name: Write signing .env for gradle
-        env:
-          RELEASE_STORE_FILE_PATH: ${{ github.workspace }}/release.keystore
-          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
-          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
-          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
-        run: |
-          cat > android/app/.env <<EOF
-          # Generated on CI for release signing (gitignored, never committed).
-          RELEASE_STORE_FILE="${RELEASE_STORE_FILE_PATH}"
-          RELEASE_STORE_PASSWORD='${RELEASE_STORE_PASSWORD}'
-          RELEASE_KEY_ALIAS='${RELEASE_KEY_ALIAS}'
-          RELEASE_KEY_PASSWORD='${RELEASE_KEY_PASSWORD}'
-          EOF
-
+      # Release signing credentials are committed to android/app/.env so CI can sign
+      # without GitHub-hosted secrets; build.gradle reads them at configuration time.
       - name: Apply reproducible-build patches
         run: bash android/repro_build_patch.sh
 
