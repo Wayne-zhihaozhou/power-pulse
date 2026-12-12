@@ -60,9 +60,9 @@ class SshModule(reactContext: ReactApplicationContext) : NativeSshSpec(reactCont
                     replaceSecret -> {
                         require(secret.isNotEmpty()) { "密码或私钥不能为空" }
                         SshCredentials(
-                            secret = secret,
-                            passphrase = passphrase,
-                            sudoPassword = sudoPassword.ifEmpty {
+                            secret = secret.trim(),
+                            passphrase = passphrase.trim(),
+                            sudoPassword.trim().ifEmpty {
                                 existing?.sudoPassword.orEmpty()
                             },
                         )
@@ -70,8 +70,8 @@ class SshModule(reactContext: ReactApplicationContext) : NativeSshSpec(reactCont
                     existing == null ->
                         error("未找到已保存的 SSH 凭据，请重新输入密码或私钥")
                     else -> existing.copy(
-                        passphrase = passphrase.ifEmpty { existing.passphrase },
-                        sudoPassword = sudoPassword.ifEmpty { existing.sudoPassword },
+                        passphrase.trim().ifEmpty { existing.passphrase },
+                        sudoPassword.trim().ifEmpty { existing.sudoPassword },
                     )
                 }
                 SecretStore.save(reactApplicationContext, deviceId, merged)
@@ -141,7 +141,7 @@ class SshModule(reactContext: ReactApplicationContext) : NativeSshSpec(reactCont
         val jsch = JSch()
         jsch.hostKeyRepository = hostKeys
         if (authType == "key") {
-            val passphrase = credentials.passphrase.ifEmpty { null }?.toByteArray(Charsets.UTF_8)
+            val passphrase = credentials.passphrase.trim().ifEmpty { null }?.toByteArray(Charsets.UTF_8)
             jsch.addIdentity(
                 "device-$deviceId",
                 credentials.secret.toByteArray(Charsets.UTF_8),

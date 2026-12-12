@@ -14,6 +14,7 @@
 int IsWifiInterface(const char *ifname);
 int GetBroadcastAddr(char *broadcast_addr);
 int GetWifiIfName(char *ifname_out, size_t len);
+int GetWifiIfNameByFamily(char *ifname_out, size_t len, int af);
 int DetermineIPVersion(const char *src);
 bool ValidateMACAddr(char *mac_addr_str);
 void SanitizeMACAddr(char *mac_addr_str);

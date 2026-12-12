@@ -145,8 +145,8 @@ export const SshShutdownForm = ({
         await NativeSsh.SaveCredentials(
           deviceId,
           sshSecret.trim(),
-          sshPassphrase,
-          sshSudoPassword,
+          sshPassphrase.trim(),
+          sshSudoPassword.trim(),
           !storedSecret || secretProvided,
         );
       } catch (error) {

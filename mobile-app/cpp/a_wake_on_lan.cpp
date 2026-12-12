@@ -82,6 +82,26 @@ void AWakeOnLAN::ConfigSocketSettings()
         server_address_v6.sin6_family = domain;
         server_address_v6.sin6_port = htons(port);
         inet_pton(domain, ip_addr.c_str(), &server_address_v6.sin6_addr);
+
+        // IPv6 WOL：把套接字绑定到手机当前承载 IPv6 的无线接口，确保 magic packet 通过手机 IPv6 网络发出；
+        // link-local(fe80::) 与范围多播还必须在 sin6_scope_id 中填入口径接口索引，否则 sendto 无法选路。
+        char ifname[64] = {0};
+        bool has_iface = GetWifiIfNameByFamily(ifname, sizeof(ifname), AF_INET6) == 0 && ifname[0] != '\0';
+        bool need_scope = IN6_IS_ADDR_LINKLOCAL(&server_address_v6.sin6_addr) ||
+                          IN6_IS_ADDR_MULTICAST(&server_address_v6.sin6_addr);
+        if (has_iface)
+        {
+            int rc = setsockopt(socket_fd, SOL_SOCKET, SO_BINDTODEVICE, ifname, sizeof(ifname));
+            if (rc < 0)
+            {
+                std::error_code ec(errno, std::system_category());
+                throw std::system_error(ec, "Error: AWakeOnLAN::ConfigSocketSettings, could not bind IPv6 socket to interface.\n");
+            }
+            if (need_scope)
+            {
+                server_address_v6.sin6_scope_id = if_nametoindex(ifname);
+            }
+        }
     }
 }
 void AWakeOnLAN::SetPort(char *port_arg)

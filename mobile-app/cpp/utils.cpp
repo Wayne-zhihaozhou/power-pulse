@@ -174,3 +174,44 @@ int GetWifiIfName(char *ifname_out, size_t len)
     freeifaddrs(ifaddr);
     return result;
 }
+// 与 GetWifiIfName 类似，但按地址族（AF_INET / AF_INET6）筛选接口。
+// 用于 IPv6 WOL：找到手机当前承载 IPv6 的无线接口，便于把包发往手机 IPv6 网络并设置 scope_id。
+int GetWifiIfNameByFamily(char *ifname_out, size_t len, int af)
+{
+    if (af != AF_INET && af != AF_INET6)
+        return -1;
+    struct ifaddrs *ifaddr = nullptr;
+    int sock = -1;
+    int result = -1;
+    if (getifaddrs(&ifaddr) == -1)
+        return -1;
+    // 接口标志与地址族无关，沿用 AF_INET 套接字即可查询 SIOCGIFFLAGS。
+    sock = socket(AF_INET, SOCK_DGRAM, 0);
+    if (sock < 0)
+    {
+        freeifaddrs(ifaddr);
+        return -1;
+    }
+    for (struct ifaddrs *ifa = ifaddr; ifa != NULL; ifa = ifa->ifa_next)
+    {
+        if (!ifa->ifa_addr || ifa->ifa_addr->sa_family != af)
+            continue;
+        if (!IsWifiInterface(ifa->ifa_name))
+            continue;
+        struct ifreq ifr;
+        memset(&ifr, 0, sizeof(ifr));
+        strncpy(ifr.ifr_name, ifa->ifa_name, IFNAMSIZ - 1);
+        if (ioctl(sock, SIOCGIFFLAGS, &ifr) < 0)
+            continue;
+        if (!(ifr.ifr_flags & IFF_UP) || (ifr.ifr_flags & IFF_LOOPBACK))
+            continue;
+        // IPv6 场景下接口不一定带广播标志，仅要求处于 UP 且非回环即可。
+        strncpy(ifname_out, ifa->ifa_name, len - 1);
+        ifname_out[len - 1] = '\0';
+        result = 0;
+        break;
+    }
+    close(sock);
+    freeifaddrs(ifaddr);
+    return result;
+}
