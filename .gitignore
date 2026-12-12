@@ -83,3 +83,6 @@ coverage/
 build-debug.log
 build-release.log
 android/build-release.log
+
+# Skill definitions are harness-local, not version controlled
+.dsh/skills/
