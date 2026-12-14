@@ -29,6 +29,10 @@ static uint32_t s_recon_fail = 0;
 #define WOL_RECON_MAX_DELAY_MS   (10 * 1000u)   /* 连续连不上时最长等 10s 再试，别空转狂连 */
 static esp_timer_handle_t s_reconnect_timer = NULL;
 
+/* ---- 链路看门狗：独立于事件链，周期性自检链路是否还在线；断线则全量重连（重启 WiFi）。
+ *      解决"断线后事件链失效、永久掉线只能重启才能恢复"的问题，保证设备始终可被异地唤醒。 ---- */
+#define CONN_WATCHDOG_INTERVAL_MS (20000u)   /* 每 20s 检测一次 */
+
 /* 退避时间到了：只发一次重连指令。真正的退避由上面的计时器控制，这里不阻塞。 */
 static void recon_timer_cb(void *arg) {
     (void)arg;
@@ -148,6 +152,38 @@ static void remote_wol_task(void *arg)
     }
 }
 
+/* 独立于 WiFi 事件，直接查网段状态判断链路是否还在线。
+ * 断线后 ESP-IDF 会释放 IP，get_ip_info 返回 0.0.0.0 / 错误，故用"是否有有效 IPv4"作为在线判据。 */
+static bool conn_link_online(void)
+{
+    esp_netif_t *netif = esp_netif_get_default_netif();
+    if (netif == NULL) return false;
+    esp_netif_ip_info_t ipinfo;
+    if (esp_netif_get_ip_info(netif, &ipinfo) != ESP_OK) return false;
+    return (ipinfo.ip.addr != 0);
+}
+
+/* 全量重连：停再启 WiFi，触发 WIFI_EVENT_STA_START -> esp_wifi_connect()。
+ * 与开机初始化行为一致（也是"重启后就好"的原因），可恢复裸 esp_wifi_connect() 恢复不了的僵死状态。 */
+static void force_reconnect(void)
+{
+    ESP_LOGW(TAG, "检测到网络离线，执行全量重连（重启 WiFi）");
+    esp_wifi_stop();
+    esp_wifi_start();
+}
+
+/* 链路看门狗任务：周期性自检，掉线即强制重连。不依赖断线事件/计时器链，确保设备始终在线、可被异地唤醒。 */
+static void conn_watchdog_task(void *arg)
+{
+    (void)arg;
+    for (;;) {
+        vTaskDelay(pdMS_TO_TICKS(CONN_WATCHDOG_INTERVAL_MS));
+        if (!conn_link_online()) {
+            force_reconnect();
+        }
+    }
+}
+
 esp_err_t remote_wol_listen_start(void)
 {
     if (xTaskCreate(remote_wol_task, "remote-wol", 4096, NULL, 5, NULL) != pdTRUE) {
@@ -175,6 +211,10 @@ void app_main(void)
         ESP_LOGE(TAG, "绑定静态全局 IPv6 失败，仅保留链接本地地址");
     }
 #endif
+    /* 链路看门狗：断线时不依赖事件链也能自动重连，保证设备始终在线、可被异地唤醒 */
+    if (xTaskCreate(conn_watchdog_task, "conn-watchdog", 3072, NULL, 4, NULL) != pdTRUE) {
+        ESP_LOGE(TAG, "启动链路看门狗任务失败");
+    }
     remote_wol_listen_start();
     ESP_LOGI(TAG, "就绪：外地手机向 [ESP32公网IPv6]:9 发唤醒包即可唤醒 %s", WOL_TARGET_MAC);
 }
