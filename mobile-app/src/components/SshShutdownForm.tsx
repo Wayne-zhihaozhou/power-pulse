@@ -221,25 +221,25 @@ export const SshShutdownForm = ({
       >
         <View style={styles.formContainer}>
           {title && <Text style={styles.title}>{title}</Text>}
-          <Text style={styles.label}>名称（可选）</Text>
+          <Text style={styles.label}>名称</Text>
           <TextInput
             style={styles.input}
             placeholderTextColor={colors.placeholderText}
             value={name}
             onChangeText={setName}
-            placeholder="请输入名称"
+            placeholder="填设备名称，方便区分"
           />
-          <Text style={styles.label}>IP 地址（远程关机必填）</Text>
+          <Text style={styles.label}>IP 地址（必填）</Text>
           <TextInput
             style={[styles.input, ipAddrError && styles.errorInput]}
             placeholderTextColor={colors.placeholderText}
             value={ipAddr}
             onChangeText={handleIpAddrInput}
             maxLength={40}
-            placeholder="请输入目标机的 IPv4 或 IPv6 地址"
+            placeholder="目标机的 IPv4 或 IPv6 地址"
           />
           {ipAddrError && <Text style={styles.errorText}>{ipAddrError}</Text>}
-          <Text style={styles.label}>SSH 用户名</Text>
+          <Text style={styles.label}>SSH 用户名（必填）</Text>
           <TextInput
             style={styles.input}
             placeholderTextColor={colors.placeholderText}
@@ -247,7 +247,7 @@ export const SshShutdownForm = ({
             onChangeText={setSshUsername}
             autoCapitalize="none"
             autoCorrect={false}
-            placeholder="例如 root、pi 或你的用户名"
+            placeholder="填 SSH 登录用户名"
           />
           <Text style={styles.label}>SSH 端口</Text>
           <TextInput
@@ -257,9 +257,9 @@ export const SshShutdownForm = ({
             value={sshPort}
             onChangeText={handleSshPortInput}
             maxLength={5}
-            placeholder="默认 22"
+            placeholder="填 SSH 端口，默认 22"
           />
-          <Text style={styles.label}>SSH 私钥</Text>
+          <Text style={styles.label}>SSH 私钥（必填）</Text>
           <TextInput
             style={[styles.input, styles.privateKeyInput]}
             placeholderTextColor={colors.placeholderText}
@@ -268,23 +268,23 @@ export const SshShutdownForm = ({
             multiline
             autoCapitalize="none"
             autoCorrect={false}
-            placeholder="粘贴 OpenSSH 或 PEM 格式私钥。使用 SSH 私钥进行认证；密码认证已关闭，因其易被暴力破解。"
+            placeholder="粘贴 OpenSSH/PEM 格式私钥"
           />
-          <Text style={styles.label}>私钥口令（可选）</Text>
+          <Text style={styles.label}>私钥口令</Text>
           <TextInput
             style={styles.input}
             placeholderTextColor={colors.placeholderText}
             value={sshPassphrase}
             onChangeText={setSshPassphrase}
-            placeholder="私钥没有口令时可留空"
+            placeholder="填私钥口令（若有）"
           />
-          <Text style={styles.label}>sudo 密码（可选）</Text>
+          <Text style={styles.label}>sudo 密码</Text>
           <TextInput
             style={styles.input}
             placeholderTextColor={colors.placeholderText}
             value={sshSudoPassword}
             onChangeText={setSshSudoPassword}
-            placeholder="留空则使用 sudo -n（需配置 NOPASSWD）"
+            placeholder="填 sudo 密码（若有）"
           />
           {sshError && <Text style={styles.errorText}>{sshError}</Text>}
           <View style={styles.buttonContainer}>

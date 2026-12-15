@@ -3,18 +3,18 @@ import { NavigationContainer } from '@react-navigation/native';
 import { DeviceProvider } from './contexts/DeviceContext';
 import { TabNavigator } from './components/TabNavigator';
 import { CustomHeader } from './components/CustomHeader';
-import { MenuModal } from './components/MenuModal';
+import { ManualModal } from './components/ManualModal';
 import { View } from 'react-native';
 const App = () => {
-  const [isModalVisible, setModalVisible] = useState<boolean>(false);
+  const [isManualVisible, setManualVisible] = useState<boolean>(false);
   return (
     <NavigationContainer>
       <DeviceProvider>
         <View style={{ flex: 1 }}>
-          <CustomHeader onMenuPress={() => setModalVisible(true)} />
-          <MenuModal
-            visible={isModalVisible}
-            onClose={() => setModalVisible(false)}
+          <CustomHeader onManualPress={() => setManualVisible(true)} />
+          <ManualModal
+            visible={isManualVisible}
+            onClose={() => setManualVisible(false)}
           />
           <TabNavigator />
         </View>

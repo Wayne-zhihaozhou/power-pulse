@@ -151,53 +151,45 @@ export const WakeOnLanForm = ({
       >
         <View style={styles.formContainer}>
           {title && <Text style={styles.title}>{title}</Text>}
-          <Text style={styles.label}>名称（可选）</Text>
+          <Text style={styles.label}>名称</Text>
           <TextInput
             style={styles.input}
             placeholderTextColor={colors.placeholderText}
             value={name}
             onChangeText={setName}
-            placeholder="请输入名称"
+            placeholder="填设备名称，方便区分"
           />
-          <Text style={styles.label}>
-            ESP32 网关地址（可选，留空则局域网广播唤醒）
-          </Text>
+          <Text style={styles.label}>ESP32 网关地址</Text>
           <TextInput
             style={[styles.input, ipAddrError && styles.errorInput]}
             placeholderTextColor={colors.placeholderText}
             value={ipAddr}
             onChangeText={handleIpAddrInput}
             maxLength={40}
-            placeholder="请输入 ESP32 网关的 IPv6 地址（留空则局域网广播）"
+            placeholder="填网关 IPv6 地址"
           />
-          <Text style={styles.hint}>
-            填写后唤醒包会经 IPv6 发送给该地址的 ESP32 网关，由网关在局域网内广播唤醒下面的
-            MAC；请填写要唤醒电脑的 MAC（不是 ESP32 的 MAC）。留空则手机直接在当前局域网广播唤醒。
-          </Text>
           {ipAddrError && <Text style={styles.errorText}>{ipAddrError}</Text>}
-          <Text style={styles.label}>MAC 地址（必填，要唤醒的目标电脑）</Text>
+          <Text style={styles.label}>MAC 地址（必填）</Text>
           <TextInput
             style={[styles.input, macAddrError && styles.errorInput]}
             placeholderTextColor={colors.placeholderText}
             value={macAddr}
             onChangeText={setMacAddr}
             maxLength={17}
-            placeholder="请输入 MAC 地址"
+            placeholder="要唤醒电脑的 MAC"
           />
           {macAddrError && <Text style={styles.errorText}>{macAddrError}</Text>}
-          <Text style={styles.label}>第二个 MAC 地址（可选，用于同时唤醒第二台设备）</Text>
+          <Text style={styles.label}>第二个 MAC</Text>
           <TextInput
             style={[styles.input, macAddr2Error && styles.errorInput]}
             placeholderTextColor={colors.placeholderText}
             value={macAddr2}
             onChangeText={setMacAddr2}
             maxLength={17}
-            placeholder="请输入第二个 MAC 地址（选填）"
+            placeholder="填第二台设备的 MAC"
           />
           {macAddr2Error && <Text style={styles.errorText}>{macAddr2Error}</Text>}
-          <Text style={styles.label}>
-            唤醒端口（局域网广播用，默认 9；经网关时固定使用 9）
-          </Text>
+          <Text style={styles.label}>端口</Text>
           <TextInput
             style={styles.input}
             inputMode={'numeric'}
@@ -205,15 +197,15 @@ export const WakeOnLanForm = ({
             value={port}
             onChangeText={handlePortInput}
             maxLength={5}
-            placeholder="默认 9"
+            placeholder="填唤醒端口，默认 9"
           />
-          <Text style={styles.label}>SecureON 密码（可选）</Text>
+          <Text style={styles.label}>SecureON 密码</Text>
           <TextInput
             style={styles.input}
             placeholderTextColor={colors.placeholderText}
             value={passwd}
             onChangeText={setPasswd}
-            placeholder="Wake-on-LAN SecureON 密码"
+            placeholder="填 SecureON 密码（若有）"
           />
           <View style={styles.buttonContainer}>
             <CustomButton

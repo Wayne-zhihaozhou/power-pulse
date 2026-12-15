@@ -29,16 +29,16 @@ const useCustomHeaderStyles = () => {
       padding: 10,
     },
     menuIcon: {
-      fontSize: fonts.largeFontSize,
+      fontSize: fonts.smallFontSize,
       fontWeight: 'bold',
       color: colors.text,
     },
   });
 };
 interface CustomHeaderProps {
-  onMenuPress: () => void;
+  onManualPress: () => void;
 }
-export const CustomHeader = ({ onMenuPress }: CustomHeaderProps) => {
+export const CustomHeader = ({ onManualPress }: CustomHeaderProps) => {
   const styles = useCustomHeaderStyles();
   return (
     <View style={styles.header}>
@@ -48,8 +48,8 @@ export const CustomHeader = ({ onMenuPress }: CustomHeaderProps) => {
       />
       <Text style={styles.headerTitle}>远程开关机</Text>
       <CustomButton
-        title={'☰'}
-        onPress={onMenuPress}
+        title={'📖说明书'}
+        onPress={onManualPress}
         buttonStyle={styles.menuButton}
         buttonTextStyle={styles.menuIcon}
       />
