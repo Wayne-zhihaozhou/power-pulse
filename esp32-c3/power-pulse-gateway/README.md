@@ -4,7 +4,7 @@
 
 固件只有一个功能：
 
-1. **远程唤醒**：监听 IPv6 UDP 端口 9，手机在外地经 IPv6 互联网发来的 Magic Packet 到达后，ESP32 在家庭局域网内以 IPv4 广播重新发送唤醒包。
+1. **远程唤醒**：监听 IPv6 UDP 端口 9，手机在外地经 IPv6 互联网发来的 Magic Packet 到达后，解析包内指定的目标 MAC，再在家庭局域网内以 IPv4 广播原样转发唤醒包（不再写死 MAC，一台网关可唤醒任意多台电脑）。
 
 ---
 
@@ -12,7 +12,7 @@
 
 ```
 手机 ──(IPv6 互联网)──►  ESP32-C3 (监听 IPv6 UDP :9)  ──(局域网 IPv4 广播)──►  目标电脑网卡
-                                                                  (WOL, MAC=WOL_TARGET_MAC)
+                                                                  (WOL, MAC=唤醒包内指定目标 MAC)
 ```
 
 - Magic Packet 是 UDP **广播**（`255.255.255.255:9`），只能在家里局域网内传播，跨不了网段。
@@ -29,10 +29,12 @@
 | --- | --- | --- | --- |
 | 1 | 手机（移动数据） | 构造 102 字节 Magic Packet，UDP 发到 `[ESP32公网IPv6]:9` | App：iWOL / Wake On Lan |
 | 2 | IPv6 互联网 + 家庭路由器 | 路由该包到 ESP32 全局 IPv6（SLAAC/EUI-64），端口 9 | — |
-| 3 | ESP32 `remote_wol_task` | 监听 IPv6 UDP :9，`recvfrom` 收包 → 打印 `异地收到唤醒请求` | `main.c:154-215` |
-| 4 | ESP32 `wol_send_magic()` | 重造 Magic Packet（6×0xFF + 16×目标MAC），AF_INET socket 以 IPv4 广播 `255.255.255.255:9` 发出 | `wake_on_lan.c:36-82` |
+| 3 | ESP32 `remote_wol_task` | 监听 IPv6 UDP :9，`recvfrom` 收包 → `wol_parse_magic_packet()` 校验并取出**包内目标 MAC** → 打印 `异地收到唤醒请求` | `main.c` |
+| 4 | ESP32 `wol_broadcast_magic_packet()` | 把收到的 Magic Packet 原样（含目标 MAC、可选 SecureON）用 AF_INET socket 以 IPv4 广播 `255.255.255.255:9` 发出 | `wake_on_lan.c` |
 | 5 | 家庭局域网 | 广播包在二层网段内传播，被目标 Realtek 网卡收到 | — |
 | 6 | 目标电脑网卡 | 校验 Magic Packet 匹配自身 MAC → 触发 WOL，从 S5/软关机唤醒 | BIOS/驱动已开 WOL |
+
+> App 侧规则：**填了 ESP32 网关地址（IPv6）→ 只把唤醒包单播发给网关（固定 UDP 9），绝不走手机本地广播；留空 → 才由手机在当前局域网直接广播唤醒指定 MAC。**
 
 **为什么必须这样设计（三个难点）：**
 
@@ -47,7 +49,7 @@
 | ESP32 拿到**全局 IPv6** | 开机日志 `GOT_IP6 idx=1` 须为 `2408:…` 而非 `fe80::`；固件靠 `esp_netif_create_ip6_linklocal()` 建 `fe80::` 作 SLAAC 前置（删了就拿不到公网 IPv6） |
 | 路由器放行 IPv6 入站 UDP :9 | 否则包到不了 ESP32，串口不会打印 `异地收到唤醒请求` |
 | 目标电脑网卡开启 WOL | BIOS/驱动要开；关机后电源未断、ATX 待命供电正常（网卡得活着才能收广播） |
-| MAC 写对 | App 填的是**目标电脑** MAC，不是 ESP32 的 |
+| MAC 写对 | App 的 MAC 字段填的是**目标电脑** MAC（固件按唤醒包内的 MAC 广播），不是 ESP32 的 MAC |
 
 ---
 

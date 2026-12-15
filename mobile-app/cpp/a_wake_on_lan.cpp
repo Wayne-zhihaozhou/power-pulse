@@ -19,9 +19,10 @@ AWakeOnLAN::AWakeOnLAN(char *ip_addr_arg, char *port_arg, char *mac_arg, char *p
 }
 AWakeOnLAN::~AWakeOnLAN()
 {
-    if (socket_fd > 0)
+    if (socket_fd >= 0)
     {
         close(socket_fd);
+        socket_fd = -1;
     }
 }
 void AWakeOnLAN::SetIPAddr(char *ip_addr_arg, bool ipv6_toggle_val)
@@ -83,21 +84,16 @@ void AWakeOnLAN::ConfigSocketSettings()
         server_address_v6.sin6_port = htons(port);
         inet_pton(domain, ip_addr.c_str(), &server_address_v6.sin6_addr);
 
-        // IPv6 WOL：把套接字绑定到手机当前承载 IPv6 的无线接口，确保 magic packet 通过手机 IPv6 网络发出；
-        // link-local(fe80::) 与范围多播还必须在 sin6_scope_id 中填入口径接口索引，否则 sendto 无法选路。
-        char ifname[64] = {0};
-        bool has_iface = GetWifiIfNameByFamily(ifname, sizeof(ifname), AF_INET6) == 0 && ifname[0] != '\0';
-        bool need_scope = IN6_IS_ADDR_LINKLOCAL(&server_address_v6.sin6_addr) ||
-                          IN6_IS_ADDR_MULTICAST(&server_address_v6.sin6_addr);
-        if (has_iface)
+        // IPv6 WOL：不再用 SO_BINDTODEVICE 强制绑定接口。
+        // 原因：Android 非 root 应用调用 SO_BINDTODEVICE 常被内核以 EPERM 拒绝（旧实现直接抛异常，
+        // 导致填了 ESP32 的 IPv6 也发不出包）；且手机可能同时连着 WiFi 与移动数据，强绑 WiFi
+        // 会把包锁在错误的网络上。交给系统路由表按目标地址选路即可。
+        // 只有 link-local（fe80::）与组播地址才需要 sin6_scope_id 指定出接口。
+        if (IN6_IS_ADDR_LINKLOCAL(&server_address_v6.sin6_addr) ||
+            IN6_IS_ADDR_MULTICAST(&server_address_v6.sin6_addr))
         {
-            int rc = setsockopt(socket_fd, SOL_SOCKET, SO_BINDTODEVICE, ifname, sizeof(ifname));
-            if (rc < 0)
-            {
-                std::error_code ec(errno, std::system_category());
-                throw std::system_error(ec, "Error: AWakeOnLAN::ConfigSocketSettings, could not bind IPv6 socket to interface.\n");
-            }
-            if (need_scope)
+            char ifname[64] = {0};
+            if (GetWifiIfNameByFamily(ifname, sizeof(ifname), AF_INET6) == 0 && ifname[0] != '\0')
             {
                 server_address_v6.sin6_scope_id = if_nametoindex(ifname);
             }
@@ -168,8 +164,10 @@ void AWakeOnLAN::SendMagicPacket()
     }
     if (send_err_code < 0)
     {
+        int err = errno;
         close(socket_fd);
-        std::error_code ec(errno, std::system_category());
+        socket_fd = -1;
+        std::error_code ec(err, std::system_category());
         throw std::system_error(ec, "Error: AWakeOnLAN::SendMagicPacket, failed to send message.\n");
     }
 }

@@ -113,8 +113,16 @@ static void wifi_init_sta(void)
                         pdFALSE, pdFALSE, portMAX_DELAY);
 }
 
+static const char *mac_to_str(const uint8_t mac[6], char out[18])
+{
+    snprintf(out, 18, "%02X:%02X:%02X:%02X:%02X:%02X",
+             mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+    return out;
+}
+
 /* 异地远程唤醒：监听 IPv6 UDP 端口 9，收到外地发来的 Magic Packet 后，
- * 在家庭局域网内以 IPv4 广播重新发送唤醒包，唤醒目标电脑。 */
+ * 解析包内指定的目标 MAC（不再写死），再在家庭局域网内以 IPv4 广播原样转发，
+ * 由目标电脑按自身 MAC 匹配后唤醒。 */
 static void remote_wol_task(void *arg)
 {
     (void)arg;
@@ -137,17 +145,29 @@ static void remote_wol_task(void *arg)
         vTaskDelete(NULL);
         return;
     }
-    ESP_LOGI(TAG, "异地远程唤醒已监听 IPv6 UDP 端口 9（目标 %s）", WOL_TARGET_MAC);
+    ESP_LOGI(TAG, "异地远程唤醒已监听 IPv6 UDP 端口 9（目标 MAC 取自唤醒包）");
     uint8_t buf[200];
     for (;;) {
         struct sockaddr_in6 src;
         socklen_t sl = sizeof(src);
         int n = recvfrom(sock, (char *)buf, sizeof(buf), 0,
                          (struct sockaddr *)&src, &sl);
-        if (n > 0) {
-            ESP_LOGI(TAG, "异地收到唤醒请求 from %s -> %s",
-                     ipaddr_ntoa((const ip_addr_t *)&src.sin6_addr), WOL_TARGET_MAC);
-            wol_send_magic(WOL_TARGET_MAC);
+        if (n <= 0) continue;
+
+        uint8_t mac[6];
+        if (!wol_parse_magic_packet(buf, n, mac)) {
+            ESP_LOGW(TAG, "忽略非 Wake-on-LAN 数据包（%d 字节）", n);
+            continue;
+        }
+        char from[48] = {0};
+        inet_ntop(AF_INET6, &src.sin6_addr, from, sizeof(from));
+        char mac_text[18];
+        ESP_LOGI(TAG, "异地收到唤醒请求 from %s -> 目标 MAC %s",
+                 from, mac_to_str(mac, mac_text));
+        if (wol_broadcast_magic_packet(buf, n) == 0) {
+            ESP_LOGI(TAG, "已在局域网广播唤醒包 -> %s", mac_to_str(mac, mac_text));
+        } else {
+            ESP_LOGE(TAG, "局域网广播唤醒包失败 -> %s", mac_to_str(mac, mac_text));
         }
     }
 }
@@ -197,7 +217,7 @@ void app_main(void)
 {
     nvs_flash_init();
     ESP_LOGI(TAG, "=== power-pulse-gateway 启动（仅远程唤醒） ===");
-    ESP_LOGI(TAG, "目标电脑 MAC : %s", WOL_TARGET_MAC);
+    ESP_LOGI(TAG, "唤醒目标 MAC 由手机 App 的唤醒包指定");
     wifi_init_sta();
 
     esp_netif_create_ip6_linklocal(esp_netif_get_default_netif());
@@ -216,5 +236,5 @@ void app_main(void)
         ESP_LOGE(TAG, "启动链路看门狗任务失败");
     }
     remote_wol_listen_start();
-    ESP_LOGI(TAG, "就绪：外地手机向 [ESP32公网IPv6]:9 发唤醒包即可唤醒 %s", WOL_TARGET_MAC);
+    ESP_LOGI(TAG, "就绪：外地手机向 [ESP32公网IPv6]:9 发唤醒包即可唤醒包内指定的 MAC");
 }

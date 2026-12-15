@@ -41,6 +41,11 @@ export const TabNavigator = () => {
       }}
     >
       <Tab.Screen
+        name="DeviceList"
+        component={DeviceListScreen}
+        options={{ tabBarLabel: '设备列表' }}
+      />
+      <Tab.Screen
         name="AddDevice"
         component={AddDeviceScreen}
         options={{ tabBarLabel: '添加开机' }}
@@ -49,11 +54,6 @@ export const TabNavigator = () => {
         name="AddShutdown"
         component={AddShutdownScreen}
         options={{ tabBarLabel: '添加关机' }}
-      />
-      <Tab.Screen
-        name="DeviceList"
-        component={DeviceListScreen}
-        options={{ tabBarLabel: '设备列表' }}
       />
     </Tab.Navigator>
   );

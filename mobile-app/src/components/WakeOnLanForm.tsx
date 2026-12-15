@@ -159,17 +159,23 @@ export const WakeOnLanForm = ({
             onChangeText={setName}
             placeholder="请输入名称"
           />
-          <Text style={styles.label}>IP 地址（可选，留空则广播唤醒）</Text>
+          <Text style={styles.label}>
+            ESP32 网关地址（可选，留空则局域网广播唤醒）
+          </Text>
           <TextInput
             style={[styles.input, ipAddrError && styles.errorInput]}
             placeholderTextColor={colors.placeholderText}
             value={ipAddr}
             onChangeText={handleIpAddrInput}
             maxLength={40}
-            placeholder="请输入 IPv4 或 IPv6 地址（留空则使用广播）"
+            placeholder="请输入 ESP32 网关的 IPv6 地址（留空则局域网广播）"
           />
+          <Text style={styles.hint}>
+            填写后唤醒包会经 IPv6 发送给该地址的 ESP32 网关，由网关在局域网内广播唤醒下面的
+            MAC；请填写要唤醒电脑的 MAC（不是 ESP32 的 MAC）。留空则手机直接在当前局域网广播唤醒。
+          </Text>
           {ipAddrError && <Text style={styles.errorText}>{ipAddrError}</Text>}
-          <Text style={styles.label}>MAC 地址（必填）</Text>
+          <Text style={styles.label}>MAC 地址（必填，要唤醒的目标电脑）</Text>
           <TextInput
             style={[styles.input, macAddrError && styles.errorInput]}
             placeholderTextColor={colors.placeholderText}
@@ -189,7 +195,9 @@ export const WakeOnLanForm = ({
             placeholder="请输入第二个 MAC 地址（选填）"
           />
           {macAddr2Error && <Text style={styles.errorText}>{macAddr2Error}</Text>}
-          <Text style={styles.label}>唤醒端口（选填）</Text>
+          <Text style={styles.label}>
+            唤醒端口（局域网广播用，默认 9；经网关时固定使用 9）
+          </Text>
           <TextInput
             style={styles.input}
             inputMode={'numeric'}

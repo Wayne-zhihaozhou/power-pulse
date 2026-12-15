@@ -104,7 +104,7 @@ export const SwipeableDeviceRow = ({
     if (it.name) fields.push(`名称：${it.name}`);
     if (it.macAddr) fields.push(`MAC：${it.macAddr}`);
     if (it.macAddr2) fields.push(`MAC2：${it.macAddr2}`);
-    if (it.ipAddr) fields.push(`IP：${it.ipAddr}`);
+    if (it.ipAddr) fields.push(`网关：${it.ipAddr}`);
     if (it.port) fields.push(`端口：${it.port}`);
     if (it.passwd) fields.push('SecureON：已设置');
     return fields.join('\n');
@@ -114,21 +114,36 @@ export const SwipeableDeviceRow = ({
     const macs = [it.macAddr, it.macAddr2].filter(
       (m): m is string => !!m && !!m.trim(),
     );
+    const gateway = (it.ipAddr || '').trim();
+    const viaGateway = gateway.length > 0;
+    // 填了 ESP32 网关地址：只走远程链路，把唤醒包单播发给网关（固件固定监听 UDP 9），
+    // 由网关在局域网内广播唤醒包内指定的 MAC；没填网关地址：才由手机在当前局域网直接广播唤醒。
+    const port = viaGateway ? '9' : it.port || '9';
     try {
       for (const mac of macs) {
         NativeModule.SendWOL(
           mac,
-          it.ipAddr || '',
-          it.port || '',
+          viaGateway ? gateway : '',
+          port,
           it.passwd || '',
         );
       }
     } catch (error) {
-      console.error('An error occurred:', error);
+      console.error('SendWOL failed:', error);
+      Alert.alert(
+        viaGateway ? '远程唤醒发送失败' : '局域网唤醒发送失败',
+        error instanceof Error ? error.message : String(error),
+        [{ text: '确定' }],
+      );
+      return;
     }
     const count = macs.length;
     Alert.alert(
-      `唤醒数据包已发送至${count > 1 ? ` ${count} 台设备` : ''}：`,
+      viaGateway
+        ? `已向 ESP32 网关发送远程唤醒请求${
+            count > 1 ? `（${count} 个 MAC）` : ''
+          }：`
+        : `已在局域网广播唤醒包${count > 1 ? `（${count} 个 MAC）` : ''}：`,
       buildMessage(it),
       [{ text: '确定' }],
     );
