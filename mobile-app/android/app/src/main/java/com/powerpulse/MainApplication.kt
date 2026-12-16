@@ -35,6 +35,8 @@ class MainApplication : Application(), ReactApplication {
 
   override fun onCreate() {
     super.onCreate()
+    // 供原生 WOL socket 按目标地址族（IPv4/IPv6）挑选 WiFi/移动数据并绑定。
+    NetworkBinder.init(this)
     loadReactNative(this)
   }
 }

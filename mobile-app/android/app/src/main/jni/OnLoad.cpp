@@ -118,7 +118,14 @@ std::shared_ptr<TurboModule> javaModuleProvider(
 
 } // namespace facebook::react
 
+// 保存 JavaVM，供原生 WOL 选网（utils.cpp BindSocketToSuitableNetwork）在需要时
+// GetEnv/AttachCurrentThread 调回 Kotlin 的 NetworkBinder.bindSocket。
+static JavaVM *g_app_java_vm = nullptr;
+
+JavaVM *GetPowerPulseJavaVM() { return g_app_java_vm; }
+
 JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void*) {
+  g_app_java_vm = vm;
   return facebook::jni::initialize(vm, [] {
     facebook::react::DefaultTurboModuleManagerDelegate::cxxModuleProvider =
         &facebook::react::cxxModuleProvider;

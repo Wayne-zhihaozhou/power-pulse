@@ -1,5 +1,6 @@
 #ifndef UTILS_H
 #define UTILS_H
+#include <jni.h>
 #include <arpa/inet.h>
 #include <cstdint>
 #include <ifaddrs.h>
@@ -11,6 +12,8 @@
 #include <system_error>
 #include <unistd.h>
 #include <vector>
+JavaVM *GetPowerPulseJavaVM();
+int BindSocketToSuitableNetwork(int socket_fd, int domain);
 int IsWifiInterface(const char *ifname);
 int GetBroadcastAddr(char *broadcast_addr);
 int GetWifiIfName(char *ifname_out, size_t len);

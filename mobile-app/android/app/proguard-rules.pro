@@ -9,6 +9,10 @@
 
 # Add any project specific keep options here:
 
+# NetworkBinder 被 C++ 通过 JNI 直接调用（bindSocket/nativeStoreClass），
+# 混淆或收缩会破坏原生唤醒选网逻辑。
+-keep class com.powerpulse.NetworkBinder { *; }
+
 # JSch resolves its crypto/socket implementations reflectively by class name,
 # so obfuscation or shrinking would break SSH at runtime.
 -keep class com.jcraft.jsch.** { *; }

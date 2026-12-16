@@ -59,6 +59,15 @@ void AWakeOnLAN::ConfigSocketSettings()
         std::error_code ec(errno, std::system_category());
         throw std::system_error(ec, "Error: AWakeOnLAN::ConfigSocketSettings, could not create socket.\n");
     }
+    // 按目标地址族挑选发包网络并绑定（实现见 utils.cpp / NetworkBinder.kt）：
+    //  - 目标是 IPv4：优先 WiFi；WiFi 不支持 IPv4 时退到支持 IPv4 的网络（如移动数据）。
+    //  - 目标是 IPv6：WiFi 支持 IPv6 才用 WiFi；否则用支持 IPv6 的网络（如移动数据）。
+    // 修复场景：手机同时连着仅 IPv4 的 WiFi 与 IPv4+IPv6 的移动数据时，目标是 IPv6 地址
+    // 的唤醒包必须走移动数据，否则默认网络（WiFi）下 sendto 直接 ENETUNREACH 报错。
+    // 旧实现用 SO_BINDTODEVICE 绑 WiFi：非 root 应用被内核 EPERM 拒绝，实际选不了网，已移除。
+    // 返回值是所选网络的接口索引（IPv6 scope_id 用）；-1 表示未绑定，退回系统默认路由。
+    int selected_if_index = BindSocketToSuitableNetwork(socket_fd, domain);
+
     if (domain == AF_INET)
     {
         int broadcast_enable = 1;
@@ -67,11 +76,6 @@ void AWakeOnLAN::ConfigSocketSettings()
             close(socket_fd);
             std::error_code ec(errno, std::system_category());
             throw std::system_error(ec, "Error: AWakeOnLAN::ConfigSocketSettings, could set SO_BROADCAST to socket.\n");
-        }
-        char ifname[64] = {0};
-        if (GetWifiIfName(ifname, sizeof(ifname)) == 0)
-        {
-            setsockopt(socket_fd, SOL_SOCKET, SO_BINDTODEVICE, ifname, sizeof(ifname));
         }
         server_address.sin_family = domain;
         server_address.sin_port = htons(port);
@@ -84,18 +88,23 @@ void AWakeOnLAN::ConfigSocketSettings()
         server_address_v6.sin6_port = htons(port);
         inet_pton(domain, ip_addr.c_str(), &server_address_v6.sin6_addr);
 
-        // IPv6 WOL：不再用 SO_BINDTODEVICE 强制绑定接口。
-        // 原因：Android 非 root 应用调用 SO_BINDTODEVICE 常被内核以 EPERM 拒绝（旧实现直接抛异常，
-        // 导致填了 ESP32 的 IPv6 也发不出包）；且手机可能同时连着 WiFi 与移动数据，强绑 WiFi
-        // 会把包锁在错误的网络上。交给系统路由表按目标地址选路即可。
         // 只有 link-local（fe80::）与组播地址才需要 sin6_scope_id 指定出接口。
+        // scope_id 必须是实际发包网络（上面 BindSocketToSuitableNetwork 选中的网络）的
+        // 接口索引，否则包会发到错误的接口上；拿不到时退回按 WiFi 接口查找（旧行为）。
         if (IN6_IS_ADDR_LINKLOCAL(&server_address_v6.sin6_addr) ||
             IN6_IS_ADDR_MULTICAST(&server_address_v6.sin6_addr))
         {
-            char ifname[64] = {0};
-            if (GetWifiIfNameByFamily(ifname, sizeof(ifname), AF_INET6) == 0 && ifname[0] != '\0')
+            if (selected_if_index > 0)
             {
-                server_address_v6.sin6_scope_id = if_nametoindex(ifname);
+                server_address_v6.sin6_scope_id = selected_if_index;
+            }
+            else
+            {
+                char ifname[64] = {0};
+                if (GetWifiIfNameByFamily(ifname, sizeof(ifname), AF_INET6) == 0 && ifname[0] != '\0')
+                {
+                    server_address_v6.sin6_scope_id = if_nametoindex(ifname);
+                }
             }
         }
     }

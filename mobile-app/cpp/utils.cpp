@@ -1,5 +1,70 @@
 #include "utils.h"
 #include <cstring>
+
+// ---- WOL socket 选网桥接（JNI -> Kotlin com.powerpulse.NetworkBinder） ----
+//
+// 背景：手机可能同时连着 WiFi（仅 IPv4）与移动数据（IPv4+IPv6）。原生 socket 不绑定
+// 网络时默认走 WiFi，目标是 IPv6 地址会直接 sendto 失败（ENETUNREACH）。SO_BINDTODEVICE
+// 对非 root 应用被内核 EPERM 拒绝，无法选网；官方途径是 ConnectivityManager 的
+// Network#bindSocket，只能在 JVM 侧调用，故在此做 JNI 桥接。
+
+// com.powerpulse.NetworkBinder 的类引用：由 Java 侧 init() 调 nativeStoreClass 缓存。
+// 缓存它可避免在 native attach 的线程上 FindClass（那种线程找不到应用类加载器里的类）。
+static jclass g_network_binder_cls = nullptr;
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_powerpulse_NetworkBinder_nativeStoreClass(JNIEnv *env, jclass, jclass cls)
+{
+    if (g_network_binder_cls != nullptr)
+    {
+        env->DeleteGlobalRef(g_network_binder_cls);
+    }
+    g_network_binder_cls = static_cast<jclass>(env->NewGlobalRef(cls));
+}
+
+// 把 socket 绑定到与目标地址族（AF_INET / AF_INET6）匹配的网络：
+// IPv4 优先 WiFi，IPv6 只在 WiFi 支持 IPv6 时才用 WiFi，否则用支持 IPv6 的网络。
+// 返回所选网络的接口索引（供 IPv6 link-local/组播的 scope_id）；
+// 找不到合适网络或绑定失败返回 -1，调用方退回系统默认路由（旧行为）。
+int BindSocketToSuitableNetwork(int socket_fd, int domain)
+{
+    if (g_network_binder_cls == nullptr)
+    {
+        return -1;
+    }
+    JavaVM *vm = GetPowerPulseJavaVM();
+    if (vm == nullptr)
+    {
+        return -1;
+    }
+    JNIEnv *env = nullptr;
+    bool attached = false;
+    if (vm->GetEnv(reinterpret_cast<void **>(&env), JNI_VERSION_1_6) != JNI_OK)
+    {
+        if (vm->AttachCurrentThread(&env, nullptr) != JNI_OK)
+        {
+            return -1;
+        }
+        attached = true;
+    }
+    int result = -1;
+    jmethodID method = env->GetStaticMethodID(g_network_binder_cls, "bindSocket", "(II)I");
+    if (method != nullptr)
+    {
+        result = env->CallStaticIntMethod(g_network_binder_cls, method, socket_fd, domain);
+        if (env->ExceptionCheck())
+        {
+            env->ExceptionClear();
+            result = -1;
+        }
+    }
+    if (attached)
+    {
+        vm->DetachCurrentThread();
+    }
+    return result;
+}
+
 int DetermineIPVersion(const char *src)
 {
     char buf[INET6_ADDRSTRLEN];
