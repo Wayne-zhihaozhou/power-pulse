@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import packageJson from '../../package.json';
 import {
   Modal,
@@ -45,7 +45,9 @@ const sections = [
 
 const useManualModalStyles = () => {
   const colors: Colors = getColors();
-  return StyleSheet.create({
+  return useMemo(
+    () =>
+      StyleSheet.create({
     overlay: {
       flex: 1,
       backgroundColor: 'rgba(0,0,0,0.5)',
@@ -65,6 +67,22 @@ const useManualModalStyles = () => {
       borderBottomWidth: 1,
       borderBottomColor: colors.borderColor,
       paddingBottom: 10,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    headerTitles: {
+      flex: 1,
+      paddingRight: 8,
+    },
+    closeButton: {
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+    },
+    closeButtonText: {
+      fontSize: fonts.largeFontSize,
+      color: colors.secondary,
+      lineHeight: fonts.largeFontSize + 4,
     },
     title: {
       fontSize: fonts.largeFontSize,
@@ -100,7 +118,9 @@ const useManualModalStyles = () => {
       fontSize: fonts.smallFontSize,
       color: colors.text,
     },
-  });
+        }),
+    []
+  );
 };
 
 export const ManualModal = ({ visible, onClose }: ManualModalProps) => {
@@ -113,16 +133,30 @@ export const ManualModal = ({ visible, onClose }: ManualModalProps) => {
       visible={visible}
       onRequestClose={onClose}
     >
-      <Pressable style={styles.overlay} onPress={onClose}>
-        <Pressable style={styles.content} onPress={() => {}}>
+      {/* 遮罩与内容都用普通 View，避免 Pressable 拦截/协商触摸事件导致
+          ScrollView 滚动卡顿、丢手势（原实现两层 Pressable 嵌套 ScrollView） */}
+      <View style={styles.overlay}>
+        <View style={styles.content}>
           <View style={styles.header}>
-            <Text style={styles.title}>Power Pulse 使用说明书</Text>
-            <Text style={styles.subtitle}>远程开机 / 关机操作指南</Text>
+            <View style={styles.headerTitles}>
+              <Text style={styles.title}>Power Pulse 使用说明书</Text>
+              <Text style={styles.subtitle}>远程开机 / 关机操作指南</Text>
+            </View>
+            <Pressable
+              style={styles.closeButton}
+              onPress={onClose}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityRole="button"
+              accessibilityLabel="关闭说明书"
+            >
+              <Text style={styles.closeButtonText}>✕</Text>
+            </Pressable>
           </View>
           <ScrollView
             style={{ flex: 1 }}
             contentContainerStyle={{ paddingBottom: 16 }}
             showsVerticalScrollIndicator={true}
+            decelerationRate="fast"
           >
             {sections.map((s, i) => (
               <React.Fragment key={i}>
@@ -134,8 +168,8 @@ export const ManualModal = ({ visible, onClose }: ManualModalProps) => {
             <Text style={styles.aboutText}>版本：{version}</Text>
             <Text style={styles.aboutText}>许可证：GPLv3</Text>
           </ScrollView>
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 };
