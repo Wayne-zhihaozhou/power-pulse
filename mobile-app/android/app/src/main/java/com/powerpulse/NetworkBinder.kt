@@ -32,12 +32,6 @@ object NetworkBinder {
     @Volatile
     private var appContext: Context? = null
 
-    /**
-     * 持有已 adopt 的 ParcelFileDescriptor，防止其被 GC 时 finalizer 关掉底层 socket fd。
-     * Network#bindSocket 只读取 fd 号交给 netd，fd 本身仍归 native 所有，绝不能 close。
-     */
-    private val retainedFds = ArrayList<ParcelFileDescriptor>()
-
     /** 由 MainApplication.onCreate 调用，保存应用 Context 并把本类缓存给 native 侧。 */
     fun init(context: Context) {
         appContext = context.applicationContext
@@ -76,15 +70,23 @@ object NetworkBinder {
                 ?: candidates.firstOrNull()
                 ?: return -1
         return try {
-            val pfd = ParcelFileDescriptor.adoptFd(fd)
-            synchronized(retainedFds) { retainedFds.add(pfd) }
-            network.bindSocket(pfd.fileDescriptor)
-            // 取所选网络的接口索引（IPv6 link-local/组播的 scope_id 用）。
-            // LinkProperties.getInterfaceName() 要 API 29+，minSdk 24 下改用
-            // 链路地址反查 NetworkInterface.getIndex()，全版本可用。
-            cm.getLinkProperties(network)?.linkAddresses
-                ?.firstNotNullOfOrNull { NetworkInterface.getByInetAddress(it.address)?.index }
-                ?: -1
+            // 必须用 fromFd（内部 dup，PFD 只持有 dup）而不是 adoptFd：
+            // adoptFd 会通过 fdsan 把原始 fd 标记为 PFD 所有，之后 native 侧用普通
+            // close() 关原始 fd 时，Android 11+ 的 fdsan 会判定所有权不符直接 SIGABRT
+            // （表现为点唤醒/广播后应用闪退）。fromFd 不碰原始 fd 的属主标签，C++ 侧
+            // 析构/错误路径的 close() 均可安全执行；bindSocket 是同步调用，返回后绑定
+            // 已作用于 socket 本身，随 dup 一起关闭不影响绑定结果。
+            // AOSP IpSecManager 处理同类问题的方式即显式 dup、不依赖 PFD 所有权
+            // （frameworks/base commit b548d251）。
+            ParcelFileDescriptor.fromFd(fd).use { pfd ->
+                network.bindSocket(pfd.fileDescriptor)
+                // 取所选网络的接口索引（IPv6 link-local/组播的 scope_id 用）。
+                // LinkProperties.getInterfaceName() 要 API 29+，minSdk 24 下改用
+                // 链路地址反查 NetworkInterface.getIndex()，全版本可用。
+                cm.getLinkProperties(network)?.linkAddresses
+                    ?.firstNotNullOfOrNull { NetworkInterface.getByInetAddress(it.address)?.index }
+                    ?: -1
+            }
         } catch (e: Exception) {
             -1
         }
