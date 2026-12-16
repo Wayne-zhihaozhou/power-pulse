@@ -96,8 +96,8 @@ android {
         applicationId "com.powerpulse"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 100002
-        versionName "1.0.2"
+        versionCode 100003
+        versionName "1.0.3"
     }
     // Release signing creds come from CI secrets passed as Gradle project
     // properties (-PRELEASE_*) or environment variables — never from a committed
