@@ -22,7 +22,6 @@
 static const char *TAG = "WAKE-ON-LAN";
 static EventGroupHandle_t s_wifi_event_group;
 #define WIFI_CONNECTED_BIT BIT0
-#define WIFI_FAIL_BIT      BIT1
 
 /* ---- 断线重连：指数退避 + 上限，避免 AP 掉线时空转狂连（会一直高功耗、进不了轻睡眠） ---- */
 static uint32_t s_recon_fail = 0;
@@ -109,7 +108,8 @@ static void wifi_init_sta(void)
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &wifi_config));
     ESP_ERROR_CHECK(esp_wifi_start());
     ESP_LOGI(TAG, "WiFi STA 初始化完成，正在连接 %s", WIFI_SSID);
-    xEventGroupWaitBits(s_wifi_event_group, WIFI_CONNECTED_BIT | WIFI_FAIL_BIT,
+    /* 只等连上：掉线由重连计时器与链路看门狗负责，这里不需要失败位 */
+    xEventGroupWaitBits(s_wifi_event_group, WIFI_CONNECTED_BIT,
                         pdFALSE, pdFALSE, portMAX_DELAY);
 }
 

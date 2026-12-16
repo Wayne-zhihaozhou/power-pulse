@@ -204,42 +204,7 @@ int GetBroadcastAddr(char *broadcast_addr)
     freeifaddrs(ifaddr);
     return result;
 }
-int GetWifiIfName(char *ifname_out, size_t len)
-{
-    struct ifaddrs *ifaddr = nullptr;
-    int sock = -1;
-    int result = -1;
-    if (getifaddrs(&ifaddr) == -1)
-        return -1;
-    sock = socket(AF_INET, SOCK_DGRAM, 0);
-    if (sock < 0)
-    {
-        freeifaddrs(ifaddr);
-        return -1;
-    }
-    for (struct ifaddrs *ifa = ifaddr; ifa != NULL; ifa = ifa->ifa_next)
-    {
-        if (!ifa->ifa_addr || ifa->ifa_addr->sa_family != AF_INET)
-            continue;
-        if (!IsWifiInterface(ifa->ifa_name))
-            continue;
-        struct ifreq ifr;
-        memset(&ifr, 0, sizeof(ifr));
-        strncpy(ifr.ifr_name, ifa->ifa_name, IFNAMSIZ - 1);
-        if (ioctl(sock, SIOCGIFFLAGS, &ifr) < 0)
-            continue;
-        if (!(ifr.ifr_flags & IFF_UP) || (ifr.ifr_flags & IFF_LOOPBACK) || !(ifr.ifr_flags & IFF_BROADCAST))
-            continue;
-        strncpy(ifname_out, ifa->ifa_name, len - 1);
-        ifname_out[len - 1] = '\0';
-        result = 0;
-        break;
-    }
-    close(sock);
-    freeifaddrs(ifaddr);
-    return result;
-}
-// 与 GetWifiIfName 类似，但按地址族（AF_INET / AF_INET6）筛选接口。
+// 按地址族（AF_INET / AF_INET6）在无线接口中筛选当前可用的接口名。
 // 用于 IPv6 WOL：找到手机当前承载 IPv6 的无线接口，便于把包发往手机 IPv6 网络并设置 scope_id。
 int GetWifiIfNameByFamily(char *ifname_out, size_t len, int af)
 {

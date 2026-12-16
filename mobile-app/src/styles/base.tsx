@@ -19,16 +19,6 @@ export interface Colors {
   saveOrEditButtonColor: string;
   deleteOrCancelButtonColor: string;
 }
-export const lightTheme: Colors = {
-  background: '#e6e6e6',
-  text: '#212121',
-  primary: '#49b5e6',
-  secondary: '#000767',
-  borderColor: '#b0bec5',
-  placeholderText: '#b9b9b9',
-  saveOrEditButtonColor: '#007aff',
-  deleteOrCancelButtonColor: '#ff4444',
-};
 export const darkTheme: Colors = {
   background: '#242424',
   text: '#e0e0e0',

@@ -101,15 +101,6 @@ class SshModule(reactContext: ReactApplicationContext) : NativeSshSpec(reactCont
         }
     }
 
-    override fun ForgetHostKey(host: String, promise: Promise) {
-        try {
-            hostKeys.forget(host)
-            promise.resolve(null)
-        } catch (e: Throwable) {
-            promise.reject("SSH_ERROR", friendlyMessage(e), e)
-        }
-    }
-
     private fun runShutdown(
         deviceId: String,
         host: String,

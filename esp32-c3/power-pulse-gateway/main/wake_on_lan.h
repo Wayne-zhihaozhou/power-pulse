@@ -5,9 +5,6 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-int wol_send_magic(const char *mac_str);
-int wol_send_magic_to(const char *mac_str, const char *dst);
-bool wol_parse_mac(const char *s, uint8_t mac[6]);
 /* 校验收到的数据是否为 Magic Packet（6×0xFF + 16×重复 MAC，尾部可带 SecureON），
  * 通过时把包内目标 MAC 写入 mac_out。 */
 bool wol_parse_magic_packet(const uint8_t *buf, int len, uint8_t mac_out[6]);

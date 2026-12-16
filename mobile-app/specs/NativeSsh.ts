@@ -33,9 +33,6 @@ export interface Spec extends TurboModule {
   readonly HasCredentials: (deviceId: string) => Promise<boolean>;
 
   readonly DeleteCredentials: (deviceId: string) => Promise<void>;
-
-  /** Remove the pinned host key for a host (after a legitimate reinstall). */
-  readonly ForgetHostKey: (host: string) => Promise<void>;
 }
 
 export default TurboModuleRegistry.get<Spec>('NativeSsh');

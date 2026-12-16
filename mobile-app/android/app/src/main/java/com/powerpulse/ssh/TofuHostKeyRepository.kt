@@ -13,7 +13,8 @@ import java.io.File
  * The first key seen for a host is remembered; later connections must present
  * the same key. This blocks a silent man-in-the-middle on the LAN while still
  * requiring zero configuration for a brand new device. A changed key is a hard
- * failure and can only be cleared explicitly from the device edit screen.
+ * failure; clearing a stale pin means deleting the matching line from
+ * files/ssh_known_hosts.tsv (the saved known-hosts file).
  */
 internal class TofuHostKeyRepository(private val file: File) : HostKeyRepository {
 
@@ -66,17 +67,6 @@ internal class TofuHostKeyRepository(private val file: File) : HostKeyRepository
         entries.values
             .filter { it.getHost() == host && (type == null || it.getType() == type) }
             .toTypedArray()
-
-    @Synchronized
-    fun forget(host: String) {
-        val victims = entries.keys.filter { storedHost ->
-            storedHost == host ||
-                storedHost == "[$host]" ||
-                storedHost.startsWith("[$host]:")
-        }
-        entries.keys.removeAll(victims.toSet())
-        persist()
-    }
 
     private fun keyBytes(hostKey: HostKey): ByteArray =
         Base64.decode(hostKey.getKey(), Base64.NO_WRAP)
