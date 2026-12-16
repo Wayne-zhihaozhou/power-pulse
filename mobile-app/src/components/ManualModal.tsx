@@ -1,5 +1,4 @@
 import React, { useMemo } from 'react';
-import packageJson from '../../package.json';
 import {
   Modal,
   Pressable,
@@ -125,7 +124,6 @@ const useManualModalStyles = () => {
 
 export const ManualModal = ({ visible, onClose }: ManualModalProps) => {
   const styles = useManualModalStyles();
-  const { version } = packageJson;
   return (
     <Modal
       animationType="fade"
@@ -165,7 +163,6 @@ export const ManualModal = ({ visible, onClose }: ManualModalProps) => {
               </React.Fragment>
             ))}
             <Text style={styles.aboutTitle}>关于本应用</Text>
-            <Text style={styles.aboutText}>版本：{version}</Text>
             <Text style={styles.aboutText}>许可证：GPLv3</Text>
           </ScrollView>
         </View>
